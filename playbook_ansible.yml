@@ -1,0 +1,78 @@
+---
+- name: Configura Docker e inicia a aplicacao WordPress
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Atualiza a lista de pacotes e o sistema
+      ansible.builtin.apt:
+        update_cache: yes
+        upgrade: yes
+
+    - name: Instala os pacotes necessarios para adicionar o repositorio Docker
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - python3-debian
+        state: present
+
+    - name: Cria o diretorio de chaves do APT
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Baixa a chave GPG oficial do Docker
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/debian/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Consulta a arquitetura do sistema
+      ansible.builtin.command: dpkg --print-architecture
+      register: docker_architecture
+      changed_when: false
+
+    - name: Adiciona o repositorio oficial do Docker
+      ansible.builtin.apt_repository:
+        repo: "deb [arch={{ docker_architecture.stdout }} signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable"
+        filename: docker
+        state: present
+
+    - name: Atualiza a lista de pacotes com o repositorio Docker
+      ansible.builtin.apt:
+        update_cache: yes
+
+    - name: Instala Docker Engine e Docker Compose
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: latest
+
+    - name: Habilita e inicia o servico Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Cria o diretorio da aplicacao
+      ansible.builtin.file:
+        path: /opt/projeto02
+        state: directory
+        mode: "0755"
+
+    - name: Copia o arquivo docker-compose.yml para a maquina virtual
+      ansible.builtin.copy:
+        src: docker-compose.yml
+        dest: /opt/projeto02/docker-compose.yml
+        mode: "0644"
+
+    - name: Inicia os containers da aplicacao
+      ansible.builtin.command: docker compose up -d
+      args:
+        chdir: /opt/projeto02

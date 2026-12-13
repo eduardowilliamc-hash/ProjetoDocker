@@ -1,0 +1,48 @@
+name: wpapp
+
+services:
+  webproxy:
+    image: eduardowcm/nginx-wordpress:latest
+    ports:
+      - "8080:8080"
+    networks:
+      - wordpress_net
+    depends_on:
+      - webserver
+    restart: unless-stopped
+
+  webserver:
+    image: wordpress:latest
+    networks:
+      - wordpress_net
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_USER: ${DATABASE_USER_NAME}
+      WORDPRESS_DB_PASSWORD: ${DATABASE_USER_PWD}
+      WORDPRESS_DB_NAME: ${DATABASE_DB_NAME}
+    depends_on:
+      - database
+    volumes:
+      - wordpress:/var/www/html
+    restart: unless-stopped
+
+  database:
+    image: mysql:8.0
+    networks:
+      - wordpress_net
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DATABASE_ROOT_PWD}
+      MYSQL_USER: ${DATABASE_USER_NAME}
+      MYSQL_PASSWORD: ${DATABASE_USER_PWD}
+      MYSQL_DATABASE: ${DATABASE_DB_NAME}
+    volumes:
+      - mysql:/var/lib/mysql
+    restart: unless-stopped
+
+networks:
+  wordpress_net:
+    driver: bridge
+
+volumes:
+  wordpress:
+  mysql:
