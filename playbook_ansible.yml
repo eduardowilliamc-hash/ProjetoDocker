@@ -72,6 +72,14 @@
         dest: /opt/projeto02/docker-compose.yml
         mode: "0644"
 
+    - name: Copia o arquivo de variaveis de ambiente
+      ansible.builtin.copy:
+        src: .env
+        dest: /opt/projeto02/.env
+        owner: root
+        group: root
+        mode: "0600"
+
     - name: Inicia os containers da aplicacao
       ansible.builtin.command: docker compose up -d
       args:
