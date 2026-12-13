@@ -62,20 +62,20 @@
 
     - name: Cria o diretorio da aplicacao
       ansible.builtin.file:
-        path: /opt/projeto02
+        path: /opt/wordpress
         state: directory
         mode: "0755"
 
     - name: Copia o arquivo docker-compose.yml para a maquina virtual
       ansible.builtin.copy:
         src: docker-compose.yml
-        dest: /opt/projeto02/docker-compose.yml
+        dest: /opt/wordpress/docker-compose.yml
         mode: "0644"
 
     - name: Copia o arquivo de variaveis de ambiente
       ansible.builtin.copy:
         src: .env
-        dest: /opt/projeto02/.env
+        dest: /opt/wordpress/.env
         owner: root
         group: root
         mode: "0600"
@@ -83,4 +83,4 @@
     - name: Inicia os containers da aplicacao
       ansible.builtin.command: docker compose up -d
       args:
-        chdir: /opt/projeto02
+        chdir: /opt/wordpress
