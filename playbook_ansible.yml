@@ -60,6 +60,12 @@
         state: started
         enabled: yes
 
+    - name: Adiciona o usuario vagrant ao grupo docker
+      ansible.builtin.user:
+        name: vagrant
+        groups: docker
+        append: true
+
     - name: Cria o diretorio da aplicacao
       ansible.builtin.file:
         path: /opt/wordpress
@@ -76,8 +82,8 @@
       ansible.builtin.copy:
         src: .env
         dest: /opt/wordpress/.env
-        owner: root
-        group: root
+        owner: vagrant
+        group: vagrant
         mode: "0600"
 
     - name: Inicia os containers da aplicacao
